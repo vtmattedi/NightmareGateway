@@ -66,3 +66,9 @@
 #define NM_ENABLE_HTTP 0
 #define NM_ENABLE_WEBSOCKET 0
 #define NM_ENABLE_LVGL 0
+
+// NightMare namespace of this installation. A namespaced gateway speaks protocol v1 only, so every
+// ESP-NOW child must be flashed with the same namespace first. `NAMESPACE <id>` overrides it at runtime.
+#ifndef NM_NAMESPACE
+#define NM_NAMESPACE "home"
+#endif
