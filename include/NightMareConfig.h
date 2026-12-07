@@ -62,7 +62,12 @@
 #define NM_SCHEDULER_OWN_TASK 0
 #define NM_ENABLE_JOBS 1
 
-#define NM_ENABLE_OTA 0
+#define NM_ENABLE_OTA_ARDUINO 0
+// Firmware updates streamed over NightMare Network (docs/architecture/ota.md). The image must be signed
+// with a key listed here; the private key stays on the PC that runs nm-ota. Needs two app slots
+// (partitions.csv).
+#define NM_ENABLE_OTA_STREAM 1
+#define NM_OTA_TRUSTED_KEYS {"nm-2026", "c2e8de16d8f58ef16b3603985dfbaca8e8ec83fb39587889a7d5f86dfa7738f9"},
 #define NM_ENABLE_HTTP 0
 #define NM_ENABLE_WEBSOCKET 0
 #define NM_ENABLE_LVGL 0

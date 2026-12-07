@@ -1,5 +1,9 @@
 # Name,     Type, SubType, Offset,   Size,     Flags
+# Two application slots for the stream OTA (docs/architecture/ota.md). nvs and phy_init keep their
+# offsets and sizes, so settings, keys and calibration survive the move from the single factory slot.
 nvs,        data, nvs,     0x9000,   0x6000,
 phy_init,   data, phy,     0xf000,   0x1000,
-factory,    app,  factory, 0x10000,  0x400000,
-spiffs,     data, spiffs,  0x410000, 0x100000,
+otadata,    data, ota,     0x10000,  0x2000,
+ota_0,      app,  ota_0,   0x20000,  0x300000,
+ota_1,      app,  ota_1,   0x320000, 0x300000,
+spiffs,     data, spiffs,  0x620000, 0x100000,
