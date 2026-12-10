@@ -7,5 +7,7 @@ include/creds.h
 include/brokerCreds.h
 .claude
 tester/
+# Serial captures from the monitor tool; local only.
+/logs/
 # Fetched by the ESP-IDF component manager from dependencies.lock.
 /managed_components/
