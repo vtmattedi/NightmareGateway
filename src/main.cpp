@@ -12,6 +12,7 @@
 #include "nvs_flash.h"
 #include <Network/NmConnection.h>
 #include <Gateway/NightMareGateway.h>
+#include <Network/WiFiIP/NmWifiEsp.h>
 #include "freertos/FreeRTOS.h"
 #include "driver/gpio.h"
 #include "esp_timer.h"
@@ -52,6 +53,23 @@ static void showGatewayLink(NightMareGatewayLink link)
         ws2812_set_color(COLOR_RED);
         break;
     }
+}
+
+// The local web dashboard, switched by the gateway (gateway:web_dashboard). It
+// runs while that is on and the station has an address; the gateway publishes
+// the link as gateway:web_dashboard:url.
+static bool startDashboard()
+{
+    const esp_err_t err = web_server::start();
+    if (err != ESP_OK)
+        ESP_LOGE("main", "Failed to start web server: %s", esp_err_to_name(err));
+    return err == ESP_OK;
+}
+
+static std::string dashboardUrl()
+{
+    const std::string ip = WiFi_info().ip;
+    return ip.empty() || ip == "0.0.0.0" ? std::string() : "http://" + ip + "/";
 }
 
 // The application owns where the gateway's configuration comes from; today
@@ -99,11 +117,14 @@ static NightMareGatewayConfig gatewayConfig()
         memoryTick();
     };
     config.onLinkChange = showGatewayLink;
+    config.webDashboard.start = startDashboard;
+    config.webDashboard.stop = web_server::stop;
+    config.webDashboard.url = dashboardUrl;
     return config;
 }
 
-// The web dashboard and mDNS live as long as the station has an address. Runs
-// on a network task: start and stop only, nothing that blocks for long.
+// mDNS lives as long as the station has an address. Runs on a network task:
+// start and stop only, nothing that blocks for long.
 static void onNetworkStatus(const NightMare::NetworkStatusEvent &event)
 {
     if (event.layer != NightMare::NetworkLayer::WIFI_IP)
@@ -111,13 +132,9 @@ static void onNetworkStatus(const NightMare::NetworkStatusEvent &event)
     if (event.up)
     {
         NightmareGateway::mDNS::begin("nightmare-gateway");
-        const esp_err_t err = web_server::start();
-        if (err != ESP_OK)
-            ESP_LOGE("main", "Failed to start web server: %s", esp_err_to_name(err));
     }
     else if (event.previous == NightMare::ConnectivityState::CONNECTED)
     {
-        web_server::stop();
         NightmareGateway::mDNS::end();
     }
 }
@@ -233,7 +250,7 @@ extern "C" void app_main(void)
     }
     introNightMareESP();
     // The library starts the radio, the station (saved profile, else creds.h)
-    // and SNTP from the gateway task; the dashboard follows the IP link.
+    // and SNTP from the gateway task; mDNS follows the IP link.
     NightMare::OnNetworkStatus(onNetworkStatus);
     // NightMare's serial console takes what its built-ins and the gateway's
     // do not; it installs the console UART driver itself.
