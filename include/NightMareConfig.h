@@ -9,6 +9,9 @@
 // SNTP all come from NightMare Network.
 
 #define NM_FIRMWARE_VERSION "nightmare-gateway"
+// Which program this is, published in status and info.
+#define NM_SOFTWARE_ID "holmes"
+#define NM_SOFTWARE_NAME "Holmes gateway"
 
 // One logger for NightMare, the gateway and the app's own events: info shows
 // network events, warnings and errors; LOG_DEBUG chatter compiles out. Lines
@@ -32,6 +35,10 @@
 #endif
 #ifndef NM_GATEWAY_MQTT
 #define NM_GATEWAY_MQTT 1
+#endif
+// Nodes can also connect over encrypted TCP, port 7411, with the ESP-NOW network key.
+#ifndef NM_GATEWAY_TCP
+#define NM_GATEWAY_TCP 1
 #endif
 // 1: the gateway runs on its own task; 0: main's loop runs it through
 // NightMareGateway_tick().

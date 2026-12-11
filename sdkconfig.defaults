@@ -18,8 +18,9 @@ CONFIG_SPIRAM_MODE_OCT=y
 CONFIG_SPIRAM_SPEED_80M=y
 CONFIG_SPIRAM_USE_MALLOC=y
 
-# HTTP dashboard (max 4 open) + MQTT/TLS + mDNS + browser reconnects
-CONFIG_LWIP_MAX_SOCKETS=16
+# HTTP dashboard (max 4 open) + MQTT/TLS + mDNS + browser reconnects + TCP nodes (8, plus 4 handshaking)
+CONFIG_LWIP_MAX_SOCKETS=32
+CONFIG_LWIP_MAX_ACTIVE_TCP=32
 
 # lwIP packet/error counters, read when MQTT disconnects (espMqtt.cpp).
 CONFIG_LWIP_STATS=y
