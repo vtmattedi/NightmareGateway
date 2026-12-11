@@ -28,3 +28,8 @@ CONFIG_LWIP_STATS=y
 # Post MQTT_EVENT_DELETED when esp-mqtt drops an unacked QoS1 message from its
 # outbox, so the publish-window accounting in espMqtt.cpp can free its slot.
 CONFIG_MQTT_REPORT_DELETED_MESSAGES=y
+
+# Network event handlers (mDNS, logging, routing) run on this task; the 2304 default overflowed and corrupted
+# memory (random panics at boot, the MQTT uplink dropping). The watchpoint names the task if a stack runs out again.
+CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=6144
+CONFIG_FREERTOS_WATCHPOINT_END_OF_STACK=y
