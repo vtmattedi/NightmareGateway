@@ -5,6 +5,7 @@
 #include <Gateway/EspMqtt/espMqtt.h>
 #include <Gateway/EspNow/espBroker.h>
 #include <Gateway/GatewayStats.h>
+#include <Util/TaskMemory.h>
 #include "System/chipTemperature.h"
 
 // ESP-IDF HTTP server exposing device state and internal runtime metrics.
@@ -517,6 +518,9 @@ esp_err_t start(uint16_t port)
 	config.server_port = port;
 	config.max_uri_handlers = 16;
 	config.stack_size = 8192; // cJSON printing recurses
+#if NM_PSRAM_STACKS_ACTIVE
+	config.task_caps = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT; // no handler maps flash
+#endif
 	config.lru_purge_enable = true; // browsers hold keep-alive sockets; never lock out a new tab
 	// Leave sockets for MQTT/TLS, mDNS and browser reconnects (CONFIG_LWIP_MAX_SOCKETS is 16).
 	config.max_open_sockets = 4;

@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 #include "esp_heap_caps.h"
+#include "esp_memory_utils.h"
 #include "esp_wifi.h"
 #include "LedController/ledController.h"
 #include "EspWifi/espmDNS.h"
@@ -14,6 +15,7 @@
 #include <Gateway/NightMareGateway.h>
 #include <Network/WiFiIP/NmWifiEsp.h>
 #include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "driver/gpio.h"
 #include "esp_timer.h"
 #include "esp_log.h"
@@ -167,6 +169,7 @@ static const gpio_num_t BLINK_GPIO2 = GPIO_NUM_15;
 // any command the built-ins do not take:
 //
 //   HEAP                          free / minimum / largest free block
+//   TASKS                         per task: unused stack, and where the stack is
 //   TEMP                          chip temperature now
 //
 // The periodic temperature log is the Config "chip:temperature_log":
@@ -207,6 +210,21 @@ static NightMareResults cmdHeap()
     return answer(true, text);
 }
 
+// The smallest amount of stack each task has had left, and which memory the
+// stack is in. Needs CONFIG_FREERTOS_USE_TRACE_FACILITY.
+static NightMareResults cmdTasks()
+{
+    std::vector<TaskStatus_t> tasks(uxTaskGetNumberOfTasks() + 4);
+    tasks.resize(uxTaskGetSystemState(tasks.data(), tasks.size(), nullptr));
+    std::sort(tasks.begin(), tasks.end(), [](const TaskStatus_t &a, const TaskStatus_t &b)
+              { return strcmp(a.pcTaskName, b.pcTaskName) < 0; });
+    std::string text = format("%u tasks (name, stack bytes never used, stack memory)", (unsigned)tasks.size());
+    for (const TaskStatus_t &task : tasks)
+        text += format("\n%-16s %6u %s", task.pcTaskName, (unsigned)task.usStackHighWaterMark,
+                       esp_ptr_external_ram(task.pxStackBase) ? "psram" : "internal");
+    return answer(true, text);
+}
+
 static NightMareResults cmdTemp()
 {
     float tempC;
@@ -219,10 +237,12 @@ static NightMareResults resolveAppCommand(const NightMareMessage &message)
 {
     if (message.command == "HEAP")
         return cmdHeap();
+    if (message.command == "TASKS")
+        return cmdTasks();
     if (message.command == "TEMP")
         return cmdTemp();
     return answer(false, "Unknown command: " + message.command +
-                             " (app: HEAP, TEMP; gateway: GATEWAY GET; framework: NETWORK WIFI SCAN, CONFIG LIST, TIME, PING)");
+                             " (app: HEAP, TASKS, TEMP; gateway: GATEWAY GET; framework: NETWORK WIFI SCAN, CONFIG LIST, TIME, PING)");
 }
 
 static const char *TEMPTAG = "chip_temp";

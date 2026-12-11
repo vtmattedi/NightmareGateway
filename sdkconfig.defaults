@@ -11,12 +11,26 @@ CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 
-# The N16R8 board has 8 MiB octal PSRAM. Let malloc place large message
-# payloads there while preserving internal RAM for task stacks and DMA.
+# The N16R8 board has 8 MiB octal PSRAM, and internal RAM is what runs out: use
+# PSRAM for everything that allows it (library docs/modules/gateway.md, Memory).
 CONFIG_SPIRAM=y
 CONFIG_SPIRAM_MODE_OCT=y
 CONFIG_SPIRAM_SPEED_80M=y
 CONFIG_SPIRAM_USE_MALLOC=y
+# Code and constants run from PSRAM, so writing flash does not switch the cache
+# off. This is what makes task stacks in PSRAM safe.
+CONFIG_SPIRAM_XIP_FROM_PSRAM=y
+CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM=y
+# Allocations, Wi-Fi, lwIP, TLS and mDNS.
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=512
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+CONFIG_MDNS_TASK_CREATE_FROM_SPIRAM=y
+CONFIG_MDNS_MEMORY_ALLOC_SPIRAM=y
+
+# Per-task stack use, for the TASKS command.
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
 
 # HTTP dashboard (max 4 open) + MQTT/TLS + mDNS + browser reconnects + TCP nodes (8, plus 4 handshaking)
 CONFIG_LWIP_MAX_SOCKETS=32
