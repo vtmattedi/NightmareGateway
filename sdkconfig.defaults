@@ -27,3 +27,7 @@ CONFIG_LWIP_STATS=y
 # Post MQTT_EVENT_DELETED when esp-mqtt drops an unacked QoS1 message from its
 # outbox, so the publish-window accounting in espMqtt.cpp can free its slot.
 CONFIG_MQTT_REPORT_DELETED_MESSAGES=y
+
+# Keep the TLS buffers of the broker connection in PSRAM: they used to come from
+# internal RAM (internal heap minimum was 6.7 KB), which Wi-Fi and lwIP need.
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
