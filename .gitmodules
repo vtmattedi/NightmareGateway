@@ -1,4 +1,4 @@
 [submodule "include/nightmarenetwork"]
 	path = include/nightmarenetwork
 	url = https://github.com/vtmattedi/nightmarenetwork
-	branch = feat/idf6-s31
+	branch = main
